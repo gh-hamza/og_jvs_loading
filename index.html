@@ -1,0 +1,106 @@
+<!doctype html> 
+<html lang="de"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Star Wars RP</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;font-family:'Rajdhani','Segoe UI',Arial,sans-serif;color:#e6e1d3;background:#03060a;cursor:default;}
+
+.bg{position:fixed;top:0;left:0;right:0;bottom:0;background-color:#03060a;background-image:url('bg.jpg');background-position:center center;background-repeat:no-repeat;-webkit-background-size:cover;background-size:cover;}
+.shade{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(2,5,8,.6);background:-webkit-radial-gradient(center,ellipse cover,rgba(2,5,8,.45) 0%,rgba(2,5,8,.85) 100%);background:radial-gradient(ellipse at center,rgba(2,5,8,.45) 0%,rgba(2,5,8,.85) 100%);}
+.grain{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;background:url('data:image/gif;base64,R0lGODlhAQAEAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAQAAAICRAEAOw==') repeat;opacity:.15;}
+
+.center{position:fixed;left:0;right:0;top:50%;height:0;text-align:center;}
+.inner{position:relative;top:-190px;}
+.og{height:240px;line-height:240px;font-size:220px;font-weight:700;font-style:italic;letter-spacing:-.04em;color:#1a1408;-webkit-text-stroke:3px #CA8928;text-shadow:0 0 18px rgba(202,137,40,.55),0 4px 24px #000;}
+.name{display:none;font-size:72px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#e6e1d3;}
+
+.motto{margin-top:22px;font-weight:700;font-size:34px;letter-spacing:.3em;text-transform:uppercase;color:#e6e1d3;text-shadow:0 2px 18px #000;}
+.motto i{font-style:normal;color:#CA8928;margin:0 .35em;}
+.bar{width:420px;max-width:60%;height:3px;margin:40px auto 0;background:rgba(255,255,255,.12);overflow:hidden;}
+.fill{height:100%;width:0;background:#CA8928;-webkit-box-shadow:0 0 12px #CA8928;box-shadow:0 0 12px #CA8928;}
+.status{margin-top:16px;font-weight:600;font-size:17px;letter-spacing:.2em;text-transform:uppercase;color:#b9b5a8;min-height:22px;}
+
+</style></head><body>
+<div class="bg"></div>
+<div class="shade"></div>
+<div class="grain"></div>
+
+
+<div class="center"><div class="inner">
+  <div class="og" id="logo">OG</div>
+  <div class="name" id="name">Star Wars RP</div>
+  <div class="motto">Jedi<i>vs.</i>Sith</div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="status" id="status">Lade</div>
+</div></div>
+
+<audio id="bgm" loop autoplay preload="auto">
+  <source src="The%20Undercity.mp3" type="audio/mpeg"/>
+</audio>
+
+<script>
+var $=function(id){return document.getElementById(id);};
+
+// Fehlt das Logo, steht stattdessen der Name da
+
+
+// ─── Fortschritt ─────────────────────────────────────────────────────────────
+var target=0,shown=0;
+function setProgress(p){target=Math.max(target,Math.min(100,p));}
+setInterval(function(){
+  shown+=(target-shown)*0.12;
+  if(Math.abs(target-shown)<.05)shown=target;
+  $('fill').style.width=shown+'%';
+},33);
+
+// ─── Musik: startet automatisch (in Garry's Mod gibt es keine Autoplay-Sperre), Lautstärke 8 % ───
+(function(){
+  var a=$('bgm');
+  a.volume=0.08;
+  function play(){var p=a.play();if(p&&p.catch)p.catch(function(){});}
+  play();
+  a.addEventListener('canplay',play);
+})();
+
+// ─── Garry's Mod Callbacks ───────────────────────────────────────────────────
+var filesTotal=0,filesNeeded=0,realData=false;
+function GameDetails(){realData=true;}
+function SetFilesTotal(total){realData=true;filesTotal=total;updateFiles();}
+function SetFilesNeeded(needed){realData=true;filesNeeded=needed;updateFiles();}
+function updateFiles(){
+  if(filesTotal>0)setProgress(Math.max(0,filesTotal-filesNeeded)/filesTotal*100);
+}
+function DownloadingFile(){realData=true;}
+var STATUS_DE={
+  'Sending client info...':'Sende Informationen',
+  'Retrieving server info...':'Rufe Serverdaten ab',
+  'Starting Lua...':'Starte',
+  'Client info sent!':'Informationen gesendet',
+  'Mounting content...':'Lade Inhalte',
+  'Workshop Complete':'Inhalte geladen',
+  'Lua Complete':'Fast fertig'
+};
+function SetStatusChanged(status){
+  realData=true;
+  status=String(status||'');
+  $('status').textContent=STATUS_DE[status]||status;
+  var l=status.toLowerCase();
+  if(l.indexOf('lua')>=0)setProgress(Math.max(target,70));
+  if(l.indexOf('client info sent')>=0||l.indexOf('retrieving')>=0)setProgress(Math.max(target,35));
+  if(l.indexOf('complete')>=0||l.indexOf('mounting')>=0)setProgress(Math.max(target,85));
+}
+
+// ─── Vorschau im Browser (ohne Garry's Mod) ──────────────────────────────────
+setTimeout(function(){
+  if(realData)return;
+  var steps=['Sende Informationen','Rufe Serverdaten ab','Lade Inhalte','Starte'],p=0;
+  var t=setInterval(function(){
+    p+=Math.random()*4;setProgress(p);
+    $('status').textContent=steps[Math.min(steps.length-1,Math.floor(p/26))];
+    if(p>=100)clearInterval(t);
+  },300);
+},1200);
+</script>
+</body></html>
